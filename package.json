@@ -1,0 +1,20 @@
+{
+  "name": "dark-workshop-3d",
+  "version": "1.0.0",
+  "description": "- `index.html` — الصفحة الرئيسية وواجهة اللعب. - `style.css` — تنسيق الواجهة (عربي من اليمين لليسار). - `js/main.js` — منطق اللعب: الحركة، التصادم، الالتقاط والرمي، الأبواب، المهمات، الصوت، المطر. - `lib/three.module.js` — مكتبة Three.js (نسخة 0.160) محلية، فلا تحتاج إنترنت لتحميلها.",
+  "main": "index.js",
+  "directories": {
+    "lib": "lib"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.4",
+    "@capacitor/core": "^6.2.4"
+  }
+}

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#05080d" />
+  <title>الورشة المظلمة 3D</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:," />
+  <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- واجهة اللعب -->
+  <div id="hud" class="hidden">
+    <div id="portrait">م</div>
+    <div id="bars">
+      <div class="bar hp"><i id="hpFill"></i></div>
+      <div class="bar st"><i id="stFill"></i></div>
+    </div>
+    <button class="round ctl" data-action="pause" id="btnPause">II</button>
+    <button class="round sq ctl" data-action="bag">حقيبة</button>
+    <button class="round sq ctl" data-action="shot" id="btnShot">لقطة</button>
+
+    <div id="mission">
+      <div class="mtitle">المهمة الرئيسية:</div>
+      <div class="mrow"><span id="mBox" class="box"></span><span id="mText"></span></div>
+    </div>
+
+    <canvas id="mm" width="130" height="130"></canvas>
+    <div id="crosshair"></div>
+    <div id="prompt"></div>
+    <div id="toast"></div>
+
+    <div id="hotbar">
+      <div class="slot ctl" data-action="flash"><span class="lbl">مصباح</span><span class="cnt" id="flashState">تشغيل</span></div>
+      <div class="slot ctl" id="sl0"></div>
+      <div class="slot ctl" id="sl1"></div>
+      <div class="slot ctl" id="sl2"></div>
+      <div class="slot ctl" id="sl3"></div>
+    </div>
+
+    <div id="joy" class="ctl"><div id="knob"></div></div>
+    <div class="act ctl" id="btnRun" data-action="run">ركض</div>
+    <div class="act ctl" id="btnInteract" data-action="interact">التفاعل</div>
+    <div class="act ctl big" id="btnThrow" data-action="throw">رمي</div>
+    <div class="act ctl sm" id="btnCrouch" data-action="crouch">انحناء</div>
+  </div>
+
+  <!-- شاشة البداية -->
+  <div id="start" class="overlay">
+    <div class="panel">
+      <h1>الورشة المظلمة 3D</h1>
+      <p>ساحة الورشة ليلاً والمطر يهطل. ابحث عن المفتاح وادخل الورشة.</p>
+      <p class="small">
+        على الموبايل: العصا اليسرى للحركة، اسحب الشاشة لتدوير النظر، ركض للسرعة، التفاعل للأبواب والأغراض، رمي لرمي ما بيدك.<br>
+        على الحاسوب: WASD للحركة، الفأرة للنظر، E للتفاعل، G للرمي، F للمصباح، C للانحناء، Esc للإيقاف.
+      </p>
+      <button class="ctl big-btn" id="btnStart">ابدأ</button>
+    </div>
+  </div>
+
+  <!-- إيقاف مؤقت -->
+  <div id="pause" class="overlay hidden">
+    <div class="panel">
+      <h2>إيقاف مؤقت</h2>
+      <button class="ctl big-btn" data-action="resume">متابعة</button>
+      <button class="ctl big-btn" id="btnSound">الصوت: تشغيل</button>
+      <button class="ctl big-btn" id="btnQuality">الجودة: عالية</button>
+      <button class="ctl big-btn" id="btnShotMenu">التقاط شاشة</button>
+      <button class="ctl big-btn" id="btnLayout">تغيير أماكن الأزرار</button>
+      <button class="ctl big-btn" id="btnLayoutReset">إرجاع أماكن الأزرار</button>
+      <label class="small">حساسية النظر
+        <input type="range" id="sens" min="0.4" max="2.5" step="0.1" value="1" />
+      </label>
+    </div>
+  </div>
+
+  <button class="ctl hidden" id="layoutDone">تم</button>
+
+  <!-- الحقيبة -->
+  <div id="bag" class="overlay hidden">
+    <div class="panel">
+      <h2>الحقيبة</h2>
+      <div id="bagList"></div>
+      <button class="ctl big-btn" data-action="resume">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- تشغيل السيارة -->
+  <div id="ignition" class="overlay hidden">
+    <div class="panel">
+      <h2>تشغيل السيارة</h2>
+      <input id="igUser" type="text" placeholder="اسم المستخدم" autocomplete="off" />
+      <input id="igPass" type="password" placeholder="كلمة السر" inputmode="numeric" autocomplete="off" />
+      <div id="igMsg" class="small"></div>
+      <button class="ctl big-btn" id="igGo">تشغيل</button>
+      <button class="ctl big-btn" id="igCancel">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- تنبيه الاتجاه -->
+  <div id="rotate" class="overlay hidden">
+    <div class="panel">
+      <h2>أدر الموبايل أفقياً</h2>
+      <p>اللعبة مصممة للعب بشكل أفقي.</p>
+      <button class="ctl big-btn" id="btnKeepPortrait">العب كما هو</button>
+    </div>
+  </div>
+
+  <!-- الحوار والقصة -->
+  <div id="dialog" class="overlay hidden">
+    <div class="panel dlg">
+      <div id="dlgName"></div>
+      <p id="dlgText"></p>
+      <div id="dlgChoices"></div>
+      <button class="ctl big-btn" id="dlgNext">متابعة</button>
+    </div>
+  </div>
+
+  <!-- النهاية -->
+  <div id="ending" class="overlay hidden">
+    <div class="panel">
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <button class="ctl big-btn" id="btnRestart">العب من البداية</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
