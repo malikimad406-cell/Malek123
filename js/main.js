@@ -2318,16 +2318,22 @@ window.addEventListener('resize', checkOrientation);
 window.addEventListener('orientationchange', checkOrientation);
 el('btnKeepPortrait').addEventListener('click', () => { keepPortrait = true; checkOrientation(); });
 
-el('btnStart').addEventListener('click', () => {
+function startGame() {
+  if (gameStarted) return;
   gameStarted = true;
-  try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
-  try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
-  checkOrientation();
-  initAudio();
-  el('start').classList.add('hidden');
-  el('hud').classList.remove('hidden');
-  showDialog(INTRO, () => toast('ابحث عن باب الورشة وادخل. اضغط التفاعل قرب الأغراض.'));
-});
+  const step = (fn) => { try { fn(); } catch (err) { console.warn(err); } };
+  step(() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); });
+  step(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); });
+  step(checkOrientation);
+  step(initAudio);
+  step(() => {
+    el('start').classList.add('hidden');
+    el('hud').classList.remove('hidden');
+  });
+  step(() => showDialog(INTRO, () => toast('ابحث عن باب الورشة وادخل. اضغط التفاعل قرب الأغراض.')));
+}
+el('btnStart').addEventListener('click', startGame);
+el('btnStart').addEventListener('touchend', (e) => { e.preventDefault(); startGame(); }, { passive: false });
 
 for (let i = 0; i < 4; i++) {
   el('sl' + i).addEventListener('pointerdown', e => {
